@@ -14,11 +14,18 @@ app.get('/todos', (req, res) => {
   res.status(200).json(todos); // Send array as JSON
 });
 
+
 // POST New – Create
 app.post('/todos', (req, res) => {
-  const newTodo = { id: todos.length + 1, ...req.body }; // Auto-ID
-  if(todos.task === ""){
-   return res.status(404).json( {error: "Task cannot be empty"} );
+  // const newTodo = { id: todos.length + 1, ...req.body }; // Auto-ID
+  const {task, completed = false} = req.body;
+  if(!task || task.trim() === ""){
+   return res.status(400).json( {error: "Task cannot be empty"} );
+  }
+  const newTodo = {
+    id: todos.length + 1,
+    task,
+    completed
   }
   todos.push(newTodo);
   res.status(201).json(newTodo); // Echo back
@@ -45,6 +52,17 @@ app.delete('/todos/:id', (req, res) => {
 app.get('/todos/completed', (req, res) => {
   const completed = todos.filter((t) => t.completed);
   res.json(completed); // Custom Read!
+});
+
+app.get('/todos/active', (req, res) => {
+  const activeTodos = todos.filter((todo) => !todo.completed);
+  res.status(200).json(activeTodos);
+});
+
+app.get('/todos/:id', (req, res) => {
+  const todo = todos.find((t) => t.id === parseInt(req.params.id)); // Array.find()
+  if (!todo) return res.status(404).json({ message: 'Todo not found' });
+  res.status(200).json(todo); // Send array as JSON
 });
 
 app.use((err, req, res, next) => {
