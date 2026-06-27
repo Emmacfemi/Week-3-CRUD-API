@@ -17,6 +17,9 @@ app.get('/todos', (req, res) => {
 // POST New – Create
 app.post('/todos', (req, res) => {
   const newTodo = { id: todos.length + 1, ...req.body }; // Auto-ID
+  if(todos.task === ""){
+   return res.status(404).json( {error: "Task cannot be empty"} );
+  }
   todos.push(newTodo);
   res.status(201).json(newTodo); // Echo back
 });
