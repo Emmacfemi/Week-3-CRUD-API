@@ -22,6 +22,14 @@ app.post('/todos', (req, res) => {
   if(!task || task.trim() === ""){
    return res.status(400).json( {error: "Task cannot be empty"} );
   }
+
+  const todoExist = todos.find((t) => {
+      t.task === task
+  });
+  if(taskExist){
+    return res.status(404).send( {error: `Todo exist already!`} );
+  }
+
   const newTodo = {
     id: todos.length + 1,
     task,
